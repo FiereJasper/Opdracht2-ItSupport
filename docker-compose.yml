@@ -1,0 +1,76 @@
+services:
+  database:
+    build:
+      context: ./database
+    environment:
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD}
+      MARIADB_DATABASE: ${GLPI_DB_NAME}
+      MARIADB_USER: ${GLPI_DB_USER}
+      MARIADB_PASSWORD: ${GLPI_DB_PASSWORD}
+      BOOKSTACK_DB_NAME: ${BOOKSTACK_DB_NAME}
+      BOOKSTACK_DB_USER: ${BOOKSTACK_DB_USER}
+      BOOKSTACK_DB_PASSWORD: ${BOOKSTACK_DB_PASSWORD}
+    volumes:
+      - db_files:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      start_period: 10s
+      interval: 10s
+      timeout: 5s
+      retries: 3
+  ticket:
+    image: glpi/glpi:12.0.3
+    ports:
+      - 8080:80
+    environment:
+      GLPI_DB_HOST: database
+      GLPI_DB_PORT: 3306
+      GLPI_DB_NAME: ${GLPI_DB_NAME}
+      GLPI_DB_USER: ${GLPI_DB_USER}
+      GLPI_DB_PASSWORD: ${GLPI_DB_PASSWORD}
+    volumes:
+      - glpi_files:/var/glpi
+    depends_on:
+      database:
+        condition: service_healthy
+  wiki:
+    image: linuxserver/bookstack:version-v26.12
+    ports:
+      - 6875:80
+    environment:
+      DB_HOST: database
+      DB_PORT: 3306
+      DB_DATABASE: ${BOOKSTACK_DB_NAME}
+      DB_USERNAME: ${BOOKSTACK_DB_USER}
+      DB_PASSWORD: ${BOOKSTACK_DB_PASSWORD}
+      PUID: 1000
+      PGID: 1000
+      TZ: Europe/Brussels
+      APP_URL: ${BOOKSTACK_APP_URL}
+      APP_KEY: ${BOOKSTACK_APP_KEY}
+    volumes:
+      - bookstack_files:/config
+    depends_on:
+      database:
+        condition: service_healthy
+  uptime-kuma:
+    image: louislam/uptime-kuma:2
+    ports:
+      - "3001:3001"
+    environment:
+      TZ: Europe/Brussels
+      UPTIME_KUMA_DB_TYPE: sqlite
+    volumes:
+      - uptime_kuma_data:/app/data
+    restart: unless-stopped
+
+volumes:
+  db_files:
+    driver: local
+  glpi_files:
+    driver: local
+  bookstack_files:
+    driver: local
+  uptime_kuma_data:
+    driver: local
+

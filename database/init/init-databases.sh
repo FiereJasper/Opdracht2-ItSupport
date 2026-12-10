@@ -1,0 +1,16 @@
+#!/bin/bash
+set -e
+
+mariadb -uroot -p"$MARIADB_ROOT_PASSWORD" <<-EOSQL
+    CREATE DATABASE IF NOT EXISTS \`${BOOKSTACK_DB_NAME}\`;
+
+    CREATE USER IF NOT EXISTS '${BOOKSTACK_DB_USER}'@'%'
+    IDENTIFIED BY '${BOOKSTACK_DB_PASSWORD}';
+
+    GRANT ALL PRIVILEGES ON \`${BOOKSTACK_DB_NAME}\`.*
+    TO '${BOOKSTACK_DB_USER}'@'%';
+
+    FLUSH PRIVILEGES;
+EOSQL
+
+echo "BookStack database succesvol aangemaakt!"
