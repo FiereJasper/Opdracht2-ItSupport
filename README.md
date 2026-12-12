@@ -161,3 +161,149 @@ Het initialisatiescript maakt de BookStack-database en de bijbehorende databaseg
 De initialisatiescripts worden niet opnieuw uitgevoerd bij een gewone herstart van de container. De bestaande databasegegevens blijven bewaard via het Docker-volume `db_files`.
 
 
+## Beschrijving en handleiding van de services
+
+### GLPI – Ticketingsysteem
+
+GLPI is een applicatie waarmee verschillende IT-helpdeskfuncties uitgevoerd kunnen worden. Je kunt bijvoorbeeld een inventaris bijhouden van laptops, servers, netwerkapparaten en andere IT-apparatuur.
+
+Daarnaast biedt GLPI verschillende IT-assistentiefuncties, zoals:
+- Tickets beheren en opvolgen.
+- IT-services beheren.
+- Statistieken raadplegen.
+- Licenties en budgetten beheren.
+- Een Knowledge Base bijhouden.
+
+In deze opstelling maken we gebruik van de ticketingfunctionaliteit.
+
+#### Hoe beheer je tickets?
+
+Ga in je browser naar:
+
+`http://IP-ADRES:8080`
+
+Vervang `IP-ADRES` door het IP-adres van de machine waarop Docker draait.
+
+Bij de eerste aanmelding kun je gebruikmaken van de standaardinloggegevens van GLPI:
+
+- **Gebruikersnaam:** `glpi`
+- **Wachtwoord:** `glpi`
+
+Ik raad aan om een eigen administratoraccount aan te maken en het standaardaccount vervolgens uit te schakelen of het wachtwoord ervan te wijzigen.
+
+Dit kan via **Administration → Users**. Om het standaardaccount aan te passen, selecteer je de gebruiker `glpi`. Hiervoor kan gevraagd worden om opnieuw je huidige wachtwoord in te voeren.
+
+Om tickets te beheren of aan te maken, ga je in de linkerzijbalk naar **Assistance → Tickets**.
+
+Hier krijg je een overzicht van de bestaande tickets. Om een nieuw ticket aan te maken, klik je op de gele knop **Add** in de bovenbalk.
+
+### BookStack – Knowledge Base
+
+Zoals eerder vermeld, is BookStack een Wiki / Knowledge Base. Hiermee kun je documentatiepagina's aanmaken en informatie over verschillende onderwerpen structureren.
+
+De structuur van BookStack bestaat uit drie belangrijke onderdelen:
+
+- **Shelves:** een soort boekenplank waarop je meerdere Books over hetzelfde onderwerp kunt verzamelen.
+- **Books:** bevatten hoofdstukken en pagina's over een bepaald onderwerp.
+- **Pages:** de eigenlijke documentatiepagina's waarin je informatie schrijft.
+
+#### Hoe beheer je Books?
+
+Ga in je browser naar:
+
+`http://IP-ADRES:6875`
+
+Vervang `IP-ADRES` door het IP-adres van de machine waarop Docker draait.
+
+Bij de eerste aanmelding kun je gebruikmaken van de standaardinloggegevens van BookStack:
+
+- **E-mailadres:** `admin@admin.com`
+- **Wachtwoord:** `password`
+
+Ik raad aan om dit account onmiddellijk aan te passen met je eigen e-mailadres en een veilig wachtwoord.
+
+Ga hiervoor naar **Settings → Users**.
+
+Hier kun je een nieuwe gebruiker aanmaken via **Add New User** of een bestaande gebruiker aanpassen. Wanneer je een gebruiker selecteert, kun je onder andere de naam, het e-mailadres, het wachtwoord en de gebruikersrechten wijzigen.
+
+#### Hoe maak je een Book aan?
+
+Je kunt op twee manieren beginnen:
+
+**Optie 1: Eerst een Shelf aanmaken**
+
+Rechtsboven → Shelves → Create one now.
+
+**Optie 2: Rechtstreeks een Book aanmaken**
+
+Rechtsboven → Books → Create one now.
+
+Een Shelf kun je vergelijken met een boekenplank waarop je meerdere Books over hetzelfde onderwerp verzamelt.
+
+### Uptime Kuma – Monitoring en statuspagina
+
+Uptime Kuma is een applicatie waarmee je de beschikbaarheid van verschillende services kunt monitoren.
+
+#### Hoe maak je een monitor aan?
+
+Ga in je browser naar:
+
+`http://IP-ADRES:3001`
+
+Vervang `IP-ADRES` door het IP-adres van de machine waarop Docker draait.
+
+Bij de eerste aanmelding moet je zelf een administratoraccount aanmaken. Dit account gebruik je om Uptime Kuma te beheren.
+
+Om een monitor aan te maken, klik je rechtsboven op **Add New Monitor**.
+
+In deze opstelling gebruiken we de volgende instellingen:
+
+| Instelling | Waarde | Uitleg |
+|---|---|---|
+| Monitor Type | HTTP(s) | Controleert of een webservice bereikbaar is. |
+| Friendly Name | BookStack | Naam waarmee je de monitor herkent. |
+| URL | `http://wiki` | Intern adres van de BookStack-container. |
+| Heartbeat Interval | 60 | Om de hoeveel seconden Uptime Kuma de service controleert. |
+| Retries | 3 | Hoeveel mislukte pogingen er maximaal gebeuren voordat de monitor de service als onbereikbaar beschouwt. |
+
+De overige instellingen kunnen op hun standaardwaarden blijven staan.
+
+**Opmerking:** Omdat Uptime Kuma zich in hetzelfde Docker-netwerk bevindt als BookStack, GLPI en MariaDB, kunnen we de servicenaam uit `docker-compose.yml` gebruiken in plaats van het IP-adres.
+
+Voorbeelden:
+- `http://wiki` voor BookStack.
+- `http://ticket` voor GLPI.
+- `database` voor MariaDB (voor een eventuele TCP-monitor op poort 3306).
+
+#### Hoe stel je e-mailmeldingen in?
+
+In deze opstelling gebruik ik een e-mailadres van One.com om meldingen te versturen.
+
+Ga naar **Settings → Notifications → Set up notifications**.
+
+Kies vervolgens de volgende instellingen:
+
+| Instelling | Waarde |
+|---|---|
+| Notification Type | Email (SMTP) |
+| Friendly Name | My Email Alert (1) |
+| Hostname | `send.one.com` |
+| Port | 587 |
+| Security | STARTTLS |
+| Username | Je volledige e-mailadres |
+| Password | Je mailboxwachtwoord |
+| From Email | Het e-mailadres waarmee je de meldingen verstuurt. |
+| To Email | Het e-mailadres waarop je de meldingen wilt ontvangen. |
+
+De Friendly Name mag je zelf kiezen. Deze naam gebruik je later om de notificatie aan een monitor te koppelen.
+
+Klik op **Test** om te controleren of Uptime Kuma verbinding kan maken met de SMTP-server en de e-mail correct kan versturen.
+
+Om de notificatie aan een bestaande monitor te koppelen:
+
+1. Open de gewenste monitor.
+2. Klik op **Edit**.
+3. Selecteer de aangemaakte notificatie, bijvoorbeeld `My Email Alert (1)`.
+4. Sla de wijzigingen op.
+
+Vanaf dat moment ontvang je e-mailmeldingen wanneer de gemonitorde service uitvalt of opnieuw beschikbaar wordt.
