@@ -124,3 +124,40 @@ Controleer of alle containers correct draaien:
 sudo docker compose ps
 ```
 
+
+## Databaseconfiguratie
+
+### Keuze voor MariaDB
+
+Ik heb gekozen voor MariaDB om twee redenen:
+
+1. MariaDB is open-source en daardoor gratis te gebruiken.
+2. Tijdens de lessen hebben we met MariaDB gewerkt, waardoor ik al over de nodige kennis beschik om deze database te configureren en te beheren.
+
+### Databases en gebruikers
+
+Binnen MariaDB worden twee afzonderlijke databases aangemaakt:
+- **GLPI:** database voor het ticketingsysteem.
+- **BookStack:** database voor de Knowledge Base.
+
+Voor beide toepassingen wordt een afzonderlijke databasegebruiker aangemaakt. Elke gebruiker krijgt enkel de nodige rechten op zijn eigen database. Hierdoor hebben de toepassingen geen toegang tot elkaars database.
+
+### Database-initialisatie
+
+Via de standaard omgevingsvariabelen van de MariaDB-container kan één database en bijbehorende gebruiker automatisch aangemaakt worden.
+
+Om ook de BookStack-database en bijbehorende gebruiker aan te maken, heb ik een eigen initialisatiescript geschreven:
+
+`./database/init/init-databases.sh`
+
+Dit shellscript wordt via de Dockerfile gekopieerd naar:
+
+`/docker-entrypoint-initdb.d/`
+
+MariaDB voert de scripts in deze map uit wanneer de database voor het eerst wordt geïnitialiseerd met een lege datadir.
+
+Het initialisatiescript maakt de BookStack-database en de bijbehorende databasegebruiker aan en kent de nodige rechten toe.
+
+De initialisatiescripts worden niet opnieuw uitgevoerd bij een gewone herstart van de container. De bestaande databasegegevens blijven bewaard via het Docker-volume `db_files`.
+
+
