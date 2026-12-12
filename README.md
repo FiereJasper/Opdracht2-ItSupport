@@ -19,3 +19,30 @@ Het volledige systeem wordt opgezet met Docker, waarbij Docker Compose gebruikt 
 - **Uptime Kuma** – Wordt gebruikt om de beschikbaarheid van de verschillende services te monitoren.
 
 
+## Projectstructuur
+
+### Gebruikte containers
+
+| Container | Docker-image | Functie |
+|---|---|---|
+| Database | `mariadb:13.1.2-ubi10` | Beheert de databases van GLPI en BookStack. |
+| Knowledge Base | `linuxserver/bookstack:version-v26.12` | Beheert de Knowledge Base. |
+| Ticketing | `glpi/glpi:12.0.3` | Beheert het ticketingsysteem. |
+| Statuspagina | `louislam/uptime-kuma:2` | Monitort de beschikbaarheid van de services. |
+
+### Docker-volumes
+
+| Volume | Functie |
+|---|---|
+| `db_files` | Slaat de databases van GLPI en BookStack op. |
+| `glpi_files` | Slaat de bestanden van GLPI op. |
+| `bookstack_files` | Slaat de configuratiebestanden van BookStack op. |
+| `uptime_kuma_data` | Slaat de configuratie en de SQLite-database van Uptime Kuma op. |
+
+### Communicatie tussen de containers
+
+GLPI en BookStack maken verbinding met de MariaDB-container om hun gegevens op te slaan en op te halen.
+
+Uptime Kuma monitort de beschikbaarheid van GLPI en BookStack via het interne Docker-netwerk.
+
+Door gebruik te maken van Docker-volumes blijven de gegevens bewaard wanneer containers worden gestopt, verwijderd of opnieuw aangemaakt.
