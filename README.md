@@ -46,3 +46,27 @@ GLPI en BookStack maken verbinding met de MariaDB-container om hun gegevens op t
 Uptime Kuma monitort de beschikbaarheid van GLPI en BookStack via het interne Docker-netwerk.
 
 Door gebruik te maken van Docker-volumes blijven de gegevens bewaard wanneer containers worden gestopt, verwijderd of opnieuw aangemaakt.
+
+
+## Netwerk en gebruikte poorten
+
+| Service | Poort | Doel |
+|---|---|---|
+| GLPI | 8080 | Ticketingsysteem |
+| BookStack | 6875 | Wiki / Knowledge Base |
+| Uptime Kuma | 3001 | Statuspagina |
+| MariaDB | 3306 (intern) | Database |
+
+MariaDB is enkel bereikbaar binnen het interne Docker-netwerk. 
+Poort 3306 wordt niet gepubliceerd naar de hostmachine of het externe netwerk.
+
+De andere services zijn bereikbaar via de volgende adressen:
+
+- GLPI: `http://localhost:8080`
+- BookStack: `http://localhost:6875`
+- Uptime Kuma: `http://localhost:3001`
+
+Je kan `localhost` ook veranderen door een intern ip adres.
+
+
+
