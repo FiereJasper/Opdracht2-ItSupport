@@ -108,6 +108,27 @@ Pas onder andere de volgende gegevens aan:
 
 Gebruik veilige wachtwoorden en deel het `.env`-bestand nooit publiekelijk.
 
+
+#### BookStack APP_KEY genereren
+
+BookStack vereist een unieke APP_KEY om bepaalde gegevens veilig te versleutelen.
+
+Genereer deze sleutel met het volgende commando:
+
+```bash
+openssl rand -base64 32
+```
+
+Voeg `base64:` toe aan het begin van de gegenereerde sleutel en vul deze in bij `BOOKSTACK_APP_KEY` in het `.env`-bestand.
+
+Bijvoorbeeld:
+
+```dotenv
+BOOKSTACK_APP_KEY=base64:GENERATED_KEY
+```
+
+Gebruik een eigen gegenereerde sleutel en deel deze niet publiekelijk.
+
 ### 5. Start de containers
 
 Voer het volgende commando uit om alle containers op te bouwen en op de achtergrond te starten:
