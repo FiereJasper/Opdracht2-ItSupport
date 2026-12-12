@@ -307,3 +307,55 @@ Om de notificatie aan een bestaande monitor te koppelen:
 4. Sla de wijzigingen op.
 
 Vanaf dat moment ontvang je e-mailmeldingen wanneer de gemonitorde service uitvalt of opnieuw beschikbaar wordt.
+
+
+## Beheer en onderhoud
+
+Docker Compose maakt het eenvoudig om de verschillende containers te beheren.
+
+### Containers starten
+
+Om alle containers op de achtergrond te starten:
+
+```bash
+sudo docker compose up -d
+```
+
+### Containers stoppen
+
+Om alle containers te stoppen en te verwijderen, zonder de opgeslagen volumes te verwijderen:
+
+```bash
+sudo docker compose down
+```
+
+### Status controleren
+
+Om te controleren welke containers actief zijn:
+
+```bash
+sudo docker compose ps
+```
+
+### Logs bekijken
+
+Om de logs van een specifieke container te bekijken:
+
+```bash
+sudo docker compose logs [service]
+```
+
+Vervang `[service]` door de naam van de gewenste service, bijvoorbeeld `wiki`, `ticket` of `database`.
+
+### Containers opnieuw opbouwen
+
+Wanneer er wijzigingen zijn aangebracht aan bijvoorbeeld de Dockerfile, kunnen de containers opnieuw opgebouwd worden met:
+
+```bash
+sudo docker compose up -d --build
+```
+
+### Docker-volumes
+
+Docker-volumes bewaren de opgeslagen gegevens wanneer containers worden gestopt of verwijderd. Hierdoor blijven onder andere de databases, configuratiebestanden en monitoringgegevens behouden.
+
