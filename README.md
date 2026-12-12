@@ -70,3 +70,57 @@ Je kan `localhost` ook veranderen door een intern ip adres.
 
 
 
+## Installatie en configuratie
+
+Volg onderstaande stappen om het project lokaal te installeren en op te starten.
+
+### 1. Clone de repository
+
+Voer het volgende commando uit om de repository te downloaden:
+
+```bash
+git clone https://github.com/FiereJasper/Opdracht2-ItSupport.git
+```
+
+### 2. Ga naar de projectmap
+
+```bash
+cd Opdracht2-ItSupport
+```
+
+### 3. Maak het `.env`-bestand aan
+
+Kopieer het voorbeeldbestand naar een nieuw `.env`-bestand:
+
+```bash
+cp .env.example .env
+```
+
+### 4. Configureer de omgevingsvariabelen
+
+Open het `.env`-bestand en vul de nodige variabelen in.
+
+Pas onder andere de volgende gegevens aan:
+- MariaDB root-wachtwoord.
+- Databasegebruikers en wachtwoorden voor GLPI en BookStack.
+- BookStack APP_URL.
+- BookStack APP_KEY.
+
+Gebruik veilige wachtwoorden en deel het `.env`-bestand nooit publiekelijk.
+
+### 5. Start de containers
+
+Voer het volgende commando uit om alle containers op te bouwen en op de achtergrond te starten:
+
+```bash
+sudo docker compose up -d --build
+```
+
+### 6. Controleer de status
+
+Controleer of alle containers correct draaien:
+
+```bash
+sudo docker compose ps
+```
+
